@@ -39,4 +39,7 @@ export class CreateAiModelPricingDto {
 
     @IsDateString()
     effective_from: string;
+
+    @IsDecimal({ decimal_digits: "0,4" })
+    pricing_multiplier: string;
 }

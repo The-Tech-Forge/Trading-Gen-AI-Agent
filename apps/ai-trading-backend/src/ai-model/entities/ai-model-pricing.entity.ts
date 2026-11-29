@@ -10,6 +10,7 @@ import {
 
 import type { Relation } from "typeorm";
 import { AIModel } from "./ai-model.entity.js";
+import { AgentExecutionTransaction } from "../../credit/entities/agent-execution-transaction.entity.js";
 
 @Entity("ai_model_pricing")
 export class AIModelPricing {
@@ -30,6 +31,14 @@ export class AIModelPricing {
         scale: 10,
     })
     output_price: string;
+
+    @Column({
+        type: "decimal",
+        precision: 8,
+        scale: 4,
+        default: 1.7000,
+    })
+    pricing_multiplier: string;
 
     @Column({
         type: "varchar",
@@ -53,6 +62,9 @@ export class AIModelPricing {
     )
     @JoinColumn({ name: "ai_model_id" })
     model: Relation<AIModel>;
+
+    @ManyToOne(() => AgentExecutionTransaction)
+    agent_execution_transaction: AgentExecutionTransaction[]
 
     @CreateDateColumn({ type: "timestamptz" })
     created_at: Date;

@@ -20,6 +20,15 @@
         "tsConfigPath": "apps/ai-trading-backend/tsconfig.app.json"
       }
     },
+    "shared-utils": {
+      "type": "library",
+      "root": "libs/shared-utils",
+      "entryFile": "index",
+      "sourceRoot": "libs/shared-utils/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/shared-utils/tsconfig.lib.json"
+      }
+    },
     "trading-agents": {
       "type": "application",
       "root": "apps/trading-agents",

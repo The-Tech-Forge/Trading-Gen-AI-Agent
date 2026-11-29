@@ -1,0 +1,29 @@
+import { Column, CreateDateColumn, Entity, JoinColumn, OneToMany, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { User } from "../../users/entities/user.entity.js";
+import { CreditTransaction } from "./credit-transaction.entity.js";
+import { AgentExecutionTransaction } from "./agent-execution-transaction.entity.js";
+
+@Entity()
+export class CreditWallet {
+    @PrimaryGeneratedColumn()
+    credit_wallet_id: number
+
+    @Column()
+    balance: number
+
+    @OneToOne(() => User)
+    @JoinColumn({ name: 'user_id' })
+    user: User
+
+    @CreateDateColumn()
+    created_at: Date
+
+    @UpdateDateColumn()
+    updated_at: Date
+
+    @OneToMany(() => CreditTransaction, (ct) => ct.credit_wallet)
+    credit_transaction: CreditTransaction[]
+
+    @OneToMany(() => AgentExecutionTransaction, (aet) => aet.credit_wallet)
+    agent_execution_transaction: AgentExecutionTransaction[]
+}

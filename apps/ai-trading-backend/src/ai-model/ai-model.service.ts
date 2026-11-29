@@ -45,9 +45,10 @@ export class AiModelService {
       status: true,
       message: "New Provider Created Successfully.",
     }
-
+    true
   }
 
+  @Transactional()
   async update(updateAiModelDto: UpdateAIProviderDto) {
     const provider = await this.providerRepo.findOne({
       where: {
@@ -112,12 +113,31 @@ export class AiModelService {
           },
         },
       relations: {
-        ai_models: true,
+        ai_models: {
+          ai_model_pricings: isAdmin
+        },
       },
+      select: {
+        ai_provider_id: true,
+        provider: true,
+        description: true,
+        created_at: isAdmin,
+        updated_at: isAdmin,
+        is_active: isAdmin,
+        ai_models: {
+          ai_model_id: true,
+          model: true,
+          description: true,
+          created_at: isAdmin,
+          updated_at: isAdmin,
+          is_active: isAdmin,
+        }
+      }
     });
 
     return {
       status: true,
+      message: "AI Provider Fetch Successfully",
       ai_provider,
     };
   }
@@ -132,6 +152,10 @@ export class AiModelService {
 
     if (!model) {
       throw new NotFoundException("AI model not found");
+    }
+
+    if (!model.is_active) {
+      throw new BadRequestException("AI model is not active");
     }
 
     const effectiveFrom = new Date(dto.effective_from);
@@ -175,6 +199,7 @@ export class AiModelService {
       currency: dto.currency.toUpperCase(),
       effective_from: effectiveFrom,
       effective_to: null,
+      pricing_multiplier: dto.pricing_multiplier,
       model: {
         ai_model_id: dto.ai_model_id
       }
@@ -184,6 +209,34 @@ export class AiModelService {
       status: true,
       message: "New Pricing Created Successfully",
       newPricing
+    }
+  }
+
+  async updatePricing() {
+
+  }
+
+  async getAIModelPricing(ai_model_id: string, latest: boolean) {
+    const ai_model_pricing = await this.modelPricingRepo.find({
+      where: {
+        model: {
+          ai_model_id: ai_model_id
+        }
+      },
+      order: {
+        effective_from: 'DESC'
+      },
+      take: latest ? 1 : undefined,
+    })
+
+    if (ai_model_pricing.length === 0) {
+      throw new NotFoundException("No Pricing found for this AI model");
+    }
+
+    return {
+      status: true,
+      message: "AI Model Pricing Fetched Successfully",
+      ai_model_pricing
     }
   }
 }

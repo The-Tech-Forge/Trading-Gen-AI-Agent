@@ -21,7 +21,15 @@
     "types": [
       "vitest/globals",
       "node"
-    ]
+    ],
+    "paths": {
+      "@app/shared-utils": [
+        "./libs/shared-utils/src/index.ts"
+      ],
+      "@app/shared-utils/*": [
+        "./libs/shared-utils/src/*"
+      ]
+    }
   },
   "files": [],
   "references": [

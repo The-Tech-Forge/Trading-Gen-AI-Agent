@@ -2,6 +2,7 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, Pri
 import type { Relation } from "typeorm";
 import { AIProvider } from "./ai-provider.entity.js";
 import { AIModelPricing } from "./ai-model-pricing.entity.js";
+import { AgentExecutionTransaction } from "../../credit/entities/agent-execution-transaction.entity.js";
 
 @Entity()
 export class AIModel {
@@ -31,5 +32,8 @@ export class AIModel {
 
     @OneToMany(() => AIModelPricing, (pricing) => pricing.model)
     ai_model_pricings: AIModelPricing[]
+
+    @OneToMany(() => AgentExecutionTransaction, (aec) => aec.ai_model)
+    agent_execution_transaction: AgentExecutionTransaction[]
 
 }
