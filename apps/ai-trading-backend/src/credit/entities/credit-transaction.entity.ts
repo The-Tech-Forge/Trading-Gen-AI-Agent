@@ -15,14 +15,26 @@ export class CreditTransaction {
     @Column({ type: 'enum', enum: CreditTransactionType })
     transaction_type: CreditTransactionType
 
-    @Column()
-    before_balance: number
+    @Column({
+        type: "decimal",
+        precision: 20,
+        scale: 10,
+    })
+    before_balance: string
 
-    @Column()
-    amount: number
+    @Column({
+        type: "decimal",
+        precision: 20,
+        scale: 10,
+    })
+    amount: string
 
-    @Column()
-    after_balance: number
+    @Column({
+        type: "decimal",
+        precision: 20,
+        scale: 10,
+    })
+    after_balance: string
 
     @Column()
     idempotency_key: string

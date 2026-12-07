@@ -2,14 +2,19 @@ import { Column, CreateDateColumn, Entity, JoinColumn, OneToMany, OneToOne, Prim
 import { User } from "../../users/entities/user.entity.js";
 import { CreditTransaction } from "./credit-transaction.entity.js";
 import { AgentExecutionTransaction } from "./agent-execution-transaction.entity.js";
+import { AgentCreditReservation } from "./agent-credit-reservation.entity.js";
 
 @Entity()
 export class CreditWallet {
     @PrimaryGeneratedColumn()
     credit_wallet_id: number
 
-    @Column()
-    balance: number
+    @Column({
+        type: "decimal",
+        precision: 20,
+        scale: 10,
+    })
+    balance: string
 
     @OneToOne(() => User)
     @JoinColumn({ name: 'user_id' })
@@ -26,4 +31,8 @@ export class CreditWallet {
 
     @OneToMany(() => AgentExecutionTransaction, (aet) => aet.credit_wallet)
     agent_execution_transaction: AgentExecutionTransaction[]
+
+    @OneToMany(() => AgentCreditReservation, (acr) => acr.actual_credits)
+    agent_credit_reservation: AgentCreditReservation[]
+
 }

@@ -31,6 +31,9 @@ export class AgentExecutionTransaction {
     @Column()
     total_credit_spent: number
 
+    @Column()
+    agent_execution_id: number
+
     @CreateDateColumn()
     created_at: Date
 
