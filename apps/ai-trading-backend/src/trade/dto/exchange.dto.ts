@@ -1,3 +1,4 @@
+import { Type } from "class-transformer";
 import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from "class-validator";
 
 export class AddExchange {
@@ -29,11 +30,13 @@ export class SyncExchange {
 }
 
 export class GetExchange {
+    @Type(() => Number)
     @IsInt()
     @Min(1)
     @IsNotEmpty()
     page: number
 
+    @Type(() => Number)
     @IsInt()
     @Min(1)
     @Max(100)

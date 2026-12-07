@@ -1,10 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Put, Query } from '@nestjs/common';
 import { AddMarketDTO, UpdateMarketDTO } from './dto/market.dto.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UserType } from '../users/entities/user.entity.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { ReqUser } from '../types/current-user.type.js';
-import { AddExchange } from './dto/exchange.dto.js';
+import { AddExchange, GetExchange } from './dto/exchange.dto.js';
 import { TradeService } from './trade.service.js';
 
 @Controller('trade')
@@ -35,7 +35,7 @@ export class TradeController {
   }
 
   @Get("/exchange")
-  getExchange() {
-    return this.tradeService.getStockExchange();
+  getExchange(@CurrentUser() user: ReqUser, @Query() query: GetExchange) {
+    return this.tradeService.getExchange(user.user_type, query);
   }
 }

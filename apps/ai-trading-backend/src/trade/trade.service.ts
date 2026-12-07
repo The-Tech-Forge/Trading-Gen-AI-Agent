@@ -266,6 +266,9 @@ export class TradeService {
                 exchange_title: exchange.exchange_title,
                 country: exchange.country,
                 timezone: exchange.timezone,
+                market: {
+                    market_id: market_id,
+                }
             })),
             ["exchange_code"]
         )
@@ -310,8 +313,13 @@ export class TradeService {
 
         const [data, total] = await this.exchangeRepo.findAndCount({
             where,
-            relations: {
-                market: true,
+            select: {
+                exchange_id: true,
+                exchange_code: true,
+                exchange_name: true,
+                exchange_title: true,
+                country: true,
+                timezone: true,
             },
             order: {
                 exchange_name: 'ASC',
