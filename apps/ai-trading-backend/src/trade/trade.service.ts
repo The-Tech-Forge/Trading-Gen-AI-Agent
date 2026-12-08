@@ -8,12 +8,15 @@ import { SyncExchange, GetExchange, AddExchange } from './dto/exchange.dto.js';
 import { Exchange } from './entities/exchange.entity.js';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
+import { Assets, InstrumentType } from './entities/assets.entity.js';
+import { CommodityAssets, CryptoAsset, ForexAsset, StockAsset } from './dto/assets.dto.js';
 
 @Injectable()
 export class TradeService {
     constructor(
         @InjectRepository(Market) private readonly marketRepo: Repository<Market>,
         @InjectRepository(Exchange) private readonly exchangeRepo: Repository<Exchange>,
+        @InjectRepository(Assets) private readonly assetsRepo: Repository<Assets>,
 
         private readonly httpService: HttpService
     ) { }
@@ -167,44 +170,13 @@ export class TradeService {
 
     async getCommodityExchange(): Promise<SyncExchange[]> {
         return [
-            // India
             {
-                exchange_code: "MCX",
-                exchange_name: "MCX",
-                exchange_title: "Multi Commodity Exchange of India",
-                country: "India",
-                timezone: "Asia/Kolkata",
-            },
-            {
-                exchange_code: "NCDEX",
-                exchange_name: "NCDEX",
-                exchange_title: "National Commodity and Derivatives Exchange",
-                country: "India",
-                timezone: "Asia/Kolkata",
-            },
-
-            // United States
-            {
-                exchange_code: "CME",
-                exchange_name: "CME",
-                exchange_title: "Chicago Mercantile Exchange",
-                country: "United States",
-                timezone: "America/Chicago",
-            },
-            {
-                exchange_code: "NYMEX",
-                exchange_name: "NYMEX",
-                exchange_title: "New York Mercantile Exchange",
-                country: "United States",
-                timezone: "America/New_York",
-            },
-            {
-                exchange_code: "COMEX",
-                exchange_name: "COMEX",
+                exchange_code: "COMMODITY",
+                exchange_name: "Commodity",
                 exchange_title: "Commodity Exchange",
-                country: "United States",
-                timezone: "America/New_York",
-            },
+                country: "World",
+                timezone: "UTC",
+            }
         ];
     }
 
@@ -246,7 +218,6 @@ export class TradeService {
         }
 
     }
-
 
     async syncExchange(market_id: string, dto: SyncExchange[]) {
         const market = await this.marketRepo.findOne({
@@ -339,5 +310,138 @@ export class TradeService {
                 totalPages: Math.ceil(total / limit),
             },
         };
+    }
+
+    async getAssetsFrom12Data(api: string, exchange_code?: string) {
+        const response = await firstValueFrom(
+            this.httpService.get(
+                `https://api.twelvedata.com/${api}`,
+                {
+                    params: {
+                        apiKey: process.env.TWELVE_DATA_API_KEY,
+                        ...(exchange_code ? { exchange: exchange_code } : {}),
+                    }
+                }
+            )
+        )
+
+        return response.data
+    }
+
+    async getStockAssets(exchange_id: string, exchange_code: string) {
+        const stockAssets = await this.getAssetsFrom12Data("stocks", exchange_code)
+        const assetsData: StockAsset[] = stockAssets.data
+        await this.assetsRepo.upsert(
+            assetsData.map((asset) => ({
+                asset_name: asset.name,
+                asset_symbol: asset.symbol,
+                instrument_type: InstrumentType.STOCK,
+                currency: asset.currency,
+                mic_code: asset.mic_code,
+                country: asset.country,
+                asset_type: asset.type,
+                exchange: {
+                    exchange_id: exchange_id
+                }
+            })),
+            ["asset_symbol", "exchange"]
+        )
+    }
+
+    async getCryptoAssets(exchange_id: string, exchange_code: string) {
+        const cryptoAssets = await this.getAssetsFrom12Data("cryptocurrencies", exchange_code)
+        const assetsData: CryptoAsset[] = cryptoAssets.data
+        await this.assetsRepo.upsert(
+            assetsData.map((asset) => ({
+                asset_name: asset.symbol,
+                base_currency: asset.currency_base,
+                quote_currency: asset.currency_quote,
+                instrument_type: InstrumentType.CRYPTO,
+                exchange: {
+                    exchange_id: exchange_id
+                }
+            })),
+            ["asset_symbol", "exchange"]
+        )
+    }
+
+    async getForexAssets(exchange_id: string) {
+        const forexAssets = await this.getAssetsFrom12Data("forex_pairs")
+        const assetsData: ForexAsset[] = forexAssets.data
+        await this.assetsRepo.upsert(
+            assetsData.map((asset) => ({
+                asset_name: asset.symbol,
+                base_currency: asset.currency_base,
+                quote_currency: asset.currency_quote,
+                currency_group: asset.currency_group,
+                instrument_type: InstrumentType.FOREX,
+                exchange: {
+                    exchange_id: exchange_id
+                }
+            })),
+            ["asset_symbol", "exchange"]
+        )
+    }
+
+    async getCommodityAssets(exchange_id: string) {
+        const commodityAssets = await this.getAssetsFrom12Data("commodities")
+        const assetsData: CommodityAssets[] = commodityAssets.data
+        await this.assetsRepo.upsert(
+            assetsData.map((asset) => ({
+                asset_name: asset.name,
+                asset_symbol: asset.symbol,
+                category: asset.category,
+                instrument_type: InstrumentType.COMMODITY,
+                exchange: {
+                    exchange_id: exchange_id
+                }
+            })),
+            ["asset_symbol", "exchange"]
+        )
+    }
+
+    async syncAssets(exchange_id: string) {
+        const exchange = await this.exchangeRepo.findOne({
+            where: {
+                exchange_id: exchange_id
+            },
+            relations: {
+                market: true
+            },
+            select: {
+                exchange_id: true,
+                exchange_code: true,
+                market: {
+                    market_id: true,
+                    market_symbol: true
+                }
+            }
+        })
+
+        if (!exchange) {
+            throw new ConflictException("Exchange not found")
+        }
+
+        switch (exchange.market.market_symbol) {
+            case "STOCK":
+                await this.getStockAssets(exchange_id, exchange.exchange_code)
+                break;
+            case "CRYPTO":
+                await this.getCryptoAssets(exchange_id, exchange.exchange_code)
+                break;
+            case "FOREX":
+                await this.getForexAssets(exchange_id)
+                break;
+            case "COMMODITY":
+                await this.getCommodityAssets(exchange_id)
+                break;
+            default:
+                throw new BadRequestException("Invalid market symbol" + exchange.market.market_symbol)
+        }
+
+        return {
+            success: true,
+            message: "Assets synced successfully",
+        }
     }
 }

@@ -38,4 +38,10 @@ export class TradeController {
   getExchange(@CurrentUser() user: ReqUser, @Query() query: GetExchange) {
     return this.tradeService.getExchange(user.user_type, query);
   }
+
+  @Roles(UserType.ADMIN)
+  @Post("/assets/:exchange_id")
+  syncAssets(@Param("exchange_id") exchange_id: string) {
+    return this.tradeService.syncAssets(exchange_id);
+  }
 }
