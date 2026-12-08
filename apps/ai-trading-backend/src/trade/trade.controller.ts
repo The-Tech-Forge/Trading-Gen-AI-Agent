@@ -6,6 +6,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { ReqUser } from '../types/current-user.type.js';
 import { AddExchange, GetExchange } from './dto/exchange.dto.js';
 import { TradeService } from './trade.service.js';
+import { GetAssets } from './dto/assets.dto.js';
 
 @Controller('trade')
 export class TradeController {
@@ -43,5 +44,10 @@ export class TradeController {
   @Post("/assets/:exchange_id")
   syncAssets(@Param("exchange_id") exchange_id: string) {
     return this.tradeService.syncAssets(exchange_id);
+  }
+
+  @Get("/assets")
+  getAssets(@CurrentUser() user: ReqUser, @Query() query: GetAssets) {
+    return this.tradeService.getAssets(user.user_type, query);
   }
 }

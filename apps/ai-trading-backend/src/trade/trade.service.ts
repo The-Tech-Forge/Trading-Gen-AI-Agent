@@ -9,7 +9,7 @@ import { Exchange } from './entities/exchange.entity.js';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { Assets, InstrumentType } from './entities/assets.entity.js';
-import { CommodityAssets, CryptoAsset, ForexAsset, StockAsset } from './dto/assets.dto.js';
+import { CommodityAssets, CryptoAsset, ForexAsset, GetAssets, StockAsset } from './dto/assets.dto.js';
 
 @Injectable()
 export class TradeService {
@@ -354,6 +354,7 @@ export class TradeService {
         await this.assetsRepo.upsert(
             assetsData.map((asset) => ({
                 asset_name: asset.symbol,
+                asset_symbol: asset.symbol,
                 base_currency: asset.currency_base,
                 quote_currency: asset.currency_quote,
                 instrument_type: InstrumentType.CRYPTO,
@@ -371,6 +372,7 @@ export class TradeService {
         await this.assetsRepo.upsert(
             assetsData.map((asset) => ({
                 asset_name: asset.symbol,
+                asset_symbol: asset.symbol,
                 base_currency: asset.currency_base,
                 quote_currency: asset.currency_quote,
                 currency_group: asset.currency_group,
@@ -442,6 +444,71 @@ export class TradeService {
         return {
             success: true,
             message: "Assets synced successfully",
+        }
+    }
+
+    async getAssets(user_type: UserType, dto: GetAssets) {
+        const isAdmin = user_type === UserType.ADMIN;
+
+        const { page, limit, search, exchange_id, instrument_type } = dto;
+
+
+        const where: FindOptionsWhere<Assets>[] = []
+
+        const baseCondition: FindOptionsWhere<Assets> = {
+            ...(isAdmin ? {} : { is_active: true }),
+            ...(exchange_id ? { exchange: { exchange_id } } : {}),
+            ...(instrument_type ? { instrument_type: instrument_type } : {}),
+        }
+
+        if (search) {
+            where.push(
+                { ...baseCondition, asset_name: ILike(`%${search}%`) },
+                { ...baseCondition, asset_symbol: ILike(`%${search}%`) }
+            )
+        } else {
+            where.push(baseCondition)
+        }
+
+        const [data, total] = await this.assetsRepo.findAndCount({
+            where,
+            relations: {
+                exchange: {
+                    market: true
+                }
+            },
+            select: {
+                asset_id: true,
+                asset_name: true,
+                asset_symbol: true,
+                instrument_type: true,
+                exchange: {
+                    exchange_id: true,
+                    exchange_name: true,
+                    exchange_code: true,
+                    market: {
+                        market_id: true,
+                        market_symbol: true
+                    }
+                }
+            },
+            order: {
+                asset_name: 'ASC',
+            },
+            skip: (page - 1) * limit,
+            take: limit,
+        })
+
+        return {
+            success: true,
+            message: "Assets fetched successfully",
+            data,
+            pagination: {
+                total,
+                page,
+                limit,
+                totalPages: Math.ceil(total / limit),
+            },
         }
     }
 }

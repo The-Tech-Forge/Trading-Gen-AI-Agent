@@ -1,3 +1,6 @@
+import { Type } from "class-transformer"
+import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from "class-validator"
+import { InstrumentType } from "../entities/assets.entity.js"
 
 export class StockAsset {
     symbol: string
@@ -29,4 +32,31 @@ export class CommodityAssets {
     name: string
     category: string
     description: string
+}
+
+export class GetAssets {
+    @Type(() => Number)
+    @IsInt()
+    @Min(1)
+    @IsNotEmpty()
+    page: number
+
+    @Type(() => Number)
+    @IsInt()
+    @Min(1)
+    @Max(100)
+    @IsNotEmpty()
+    limit: number
+
+    @IsString()
+    @IsOptional()
+    search: string
+
+    @IsString()
+    @IsOptional()
+    exchange_id: string
+
+    @IsString()
+    @IsOptional()
+    instrument_type: InstrumentType
 }
