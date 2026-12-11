@@ -1,15 +1,16 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Market } from './entities/market.entity.js';
 import { FindOptionsWhere, ILike, Repository } from 'typeorm';
 import { AddMarketDTO, UpdateMarketDTO } from './dto/market.dto.js';
 import { UserType } from '../users/entities/user.entity.js';
-import { SyncExchange, GetExchange, AddExchange } from './dto/exchange.dto.js';
 import { Exchange } from './entities/exchange.entity.js';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { Assets, InstrumentType } from './entities/assets.entity.js';
-import { CommodityAssets, CryptoAsset, ForexAsset, GetAssets, StockAsset } from './dto/assets.dto.js';
+import { CommodityAssets, CryptoAsset, ForexAsset, GetAssets, GetTimeSeriesDTO, StockAsset, SyncTimeSeriesDTO } from './dto/assets.dto.js';
+import { TimeSeries } from './entities/time-series.entity.js';
+import { AddExchange, GetExchange, SyncExchange } from './dto/exchange.dto.js';
 
 @Injectable()
 export class TradeService {
@@ -17,6 +18,7 @@ export class TradeService {
         @InjectRepository(Market) private readonly marketRepo: Repository<Market>,
         @InjectRepository(Exchange) private readonly exchangeRepo: Repository<Exchange>,
         @InjectRepository(Assets) private readonly assetsRepo: Repository<Assets>,
+        @InjectRepository(TimeSeries) private readonly timeSeriesRepo: Repository<TimeSeries>,
 
         private readonly httpService: HttpService
     ) { }
@@ -509,6 +511,100 @@ export class TradeService {
                 limit,
                 totalPages: Math.ceil(total / limit),
             },
+        }
+    }
+
+    async getTimeSeriesDataOfAssetFrom12Data(dto: GetTimeSeriesDTO) {
+        const response = await firstValueFrom(
+            this.httpService.get(
+                'https://api.twelvedata.com/time_series',
+                {
+                    params: {
+                        apikey: process.env.TWELVE_DATA_API_KEY,
+                        ...dto
+                    }
+                }
+            )
+        )
+
+        return response.data
+    }
+
+    async syncAssetTimeSeriesData(dto: SyncTimeSeriesDTO) {
+        const asset = await this.assetsRepo.findOne({
+            where: {
+                asset_id: dto.asset_id,
+                is_active: true
+            },
+            select: {
+                asset_id: true,
+                asset_symbol: true
+            }
+        })
+
+        if (!asset) {
+            throw new NotFoundException("Asset Not Found")
+        }
+
+        const updatedTimeSeriesData = await this.getTimeSeriesDataOfAssetFrom12Data({
+            symbol: asset.asset_symbol,
+            outputsize: dto.outputsize,
+            interval: dto.interval,
+            date: dto.date
+        })
+
+        const metaData = updatedTimeSeriesData.meta
+
+        await this.timeSeriesRepo.upsert(
+            updatedTimeSeriesData.values.map((timeSeries) => ({
+                asset: {
+                    asset_id: asset.asset_id
+                },
+                open: timeSeries.open,
+                high: timeSeries.high,
+                low: timeSeries.low,
+                close: timeSeries.close,
+                volume: timeSeries.volume,
+                datetime: timeSeries.datetime,
+                interval: metaData.interval,
+            })),
+            ["asset", "interval", "datetime"]
+        )
+
+        return {
+            status: true,
+            message: "Time Series Data Synced Successfully",
+        }
+
+    }
+
+    async findTimeSeriesData(dto: SyncTimeSeriesDTO) {
+        return this.timeSeriesRepo.find({
+            where: {
+                asset: {
+                    asset_id: dto.asset_id
+                },
+                interval: dto.interval,
+            },
+            order: {
+                datetime: 'DESC'
+            },
+            take: dto.outputsize,
+        })
+    }
+
+    async getTimeSeriesData(dto: SyncTimeSeriesDTO) {
+        let timeSeriesData = await this.findTimeSeriesData(dto)
+
+        if (!timeSeriesData || timeSeriesData.length === 0) {
+            await this.syncAssetTimeSeriesData(dto)
+            timeSeriesData = await this.findTimeSeriesData(dto)
+        }
+
+        return {
+            status: true,
+            message: "Time Series Data Fetched Successfully",
+            data: timeSeriesData
         }
     }
 }

@@ -7,10 +7,12 @@ import {
     CreateDateColumn,
     UpdateDateColumn,
     Index,
+    OneToMany,
 } from "typeorm";
 
 import type { Relation } from "typeorm";
 import { Exchange } from "./exchange.entity.js";
+import { TimeSeries } from "./time-series.entity.js";
 
 export enum InstrumentType {
     STOCK = "STOCK",
@@ -25,8 +27,8 @@ export enum InstrumentType {
     unique: true,
 })
 export class Assets {
-    @PrimaryGeneratedColumn()
-    asset_id: number;
+    @PrimaryGeneratedColumn('uuid')
+    asset_id: string;
 
     @Column({ type: "varchar", length: 150 })
     asset_name: string;
@@ -78,6 +80,9 @@ export class Assets {
     })
     @JoinColumn({ name: "exchange_id" })
     exchange: Relation<Exchange> | null;
+
+    @OneToMany(() => TimeSeries, (timeSeries) => timeSeries.asset)
+    time_series: TimeSeries[]
 
     @CreateDateColumn()
     created_at: Date;

@@ -1,5 +1,5 @@
 import { Type } from "class-transformer"
-import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from "class-validator"
+import { IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from "class-validator"
 import { InstrumentType } from "../entities/assets.entity.js"
 
 export class StockAsset {
@@ -59,4 +59,30 @@ export class GetAssets {
     @IsString()
     @IsOptional()
     instrument_type: InstrumentType
+}
+
+export class GetTimeSeriesDTO {
+    symbol: string
+    interval: string
+    outputsize: number
+    date?: string
+}
+
+export class SyncTimeSeriesDTO {
+    @IsString()
+    @IsNotEmpty()
+    asset_id: string
+
+    @IsString()
+    @IsNotEmpty()
+    interval: string
+
+    @Type(() => Number)
+    @IsNumber()
+    @IsNotEmpty()
+    outputsize: number
+
+    @IsString()
+    @IsOptional()
+    date?: string
 }

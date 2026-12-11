@@ -4,9 +4,9 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UserType } from '../users/entities/user.entity.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { ReqUser } from '../types/current-user.type.js';
-import { AddExchange, GetExchange } from './dto/exchange.dto.js';
 import { TradeService } from './trade.service.js';
-import { GetAssets } from './dto/assets.dto.js';
+import { GetAssets, SyncTimeSeriesDTO } from './dto/assets.dto.js';
+import { AddExchange, GetExchange } from './dto/exchange.dto.js';
 
 @Controller('trade')
 export class TradeController {
@@ -49,5 +49,15 @@ export class TradeController {
   @Get("/assets")
   getAssets(@CurrentUser() user: ReqUser, @Query() query: GetAssets) {
     return this.tradeService.getAssets(user.user_type, query);
+  }
+
+  @Post("/time-series")
+  syncTimeSeriesData(@Body() body: SyncTimeSeriesDTO) {
+    return this.tradeService.syncAssetTimeSeriesData(body)
+  }
+
+  @Get("/time-series")
+  getTimeSeriesData(@Query() query: SyncTimeSeriesDTO) {
+    return this.tradeService.getTimeSeriesData(query)
   }
 }
