@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import type { Relation } from "typeorm";
 import { CreditWallet } from "./credit-wallet.entity.js";
 
@@ -6,7 +6,9 @@ export enum CreditTransactionType {
     PURCHASE = 'PURCHASE',
     ADMIN_CREDIT = 'ADMIN_CREDIT'
 }
-
+@Index("UQ_credit_transaction_idempotency_key", ["idempotency_key"], {
+    unique: true
+})
 @Entity()
 export class CreditTransaction {
     @PrimaryGeneratedColumn()
@@ -36,7 +38,7 @@ export class CreditTransaction {
     })
     after_balance: string
 
-    @Column()
+    @Column({ unique: true })
     idempotency_key: string
 
     @CreateDateColumn()

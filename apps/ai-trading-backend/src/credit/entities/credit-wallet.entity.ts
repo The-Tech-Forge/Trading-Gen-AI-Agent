@@ -6,8 +6,8 @@ import { AgentCreditReservation } from "./agent-credit-reservation.entity.js";
 
 @Entity()
 export class CreditWallet {
-    @PrimaryGeneratedColumn()
-    credit_wallet_id: number
+    @PrimaryGeneratedColumn('uuid')
+    credit_wallet_id: string
 
     @Column({
         type: "decimal",
