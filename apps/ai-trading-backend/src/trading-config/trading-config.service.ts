@@ -4,9 +4,6 @@ import { UpdateTradingConfigDto } from './dto/update-trading-config.dto.js';
 
 @Injectable()
 export class TradingConfigService {
-
-
-
   create(createTradingConfigDto: CreateTradingConfigDto) {
     return 'This action adds a new tradingConfig';
   }

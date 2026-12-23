@@ -2,9 +2,9 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { CreditService } from './credit.service.js';
 import { AddCreditWalletDTO, CreateCreditDto, GetUserCreditDTO } from './dto/create-credit.dto.js';
 import { UpdateCreditDto } from './dto/update-credit.dto.js';
-import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { CurrentUser } from '../portfolio/dto/auth/decorators/current-user.decorator.js';
 import { ReqUser } from '../types/current-user.type.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Roles } from '../portfolio/dto/auth/decorators/roles.decorator.js';
 import { UserType } from '../users/entities/user.entity.js';
 
 @Controller('credit')

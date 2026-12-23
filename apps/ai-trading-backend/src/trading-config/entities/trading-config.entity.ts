@@ -1,3 +1,1 @@
-
-
-export class TradingConfig { }
+export class TradingConfig {}

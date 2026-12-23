@@ -1,9 +1,9 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Put, Query } from '@nestjs/common';
 import { AiModelService } from './ai-model.service.js';
 import { AIProviderDTO, UpdateAIProviderDto } from './dto/ai-provider.dto.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Roles } from '../portfolio/dto/auth/decorators/roles.decorator.js';
 import { UserType } from '../users/entities/user.entity.js';
-import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { CurrentUser } from '../portfolio/dto/auth/decorators/current-user.decorator.js';
 import { ReqUser } from '../types/current-user.type.js';
 import { CreateAiModelPricingDto } from './dto/ai-model.dto.js';
 

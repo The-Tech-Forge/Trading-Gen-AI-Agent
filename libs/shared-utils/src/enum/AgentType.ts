@@ -1,5 +1,7 @@
 
 export enum AgentType {
     NEWS = "NEST",
-    TRADER = 'TRADER'
+    TRADER = "TRADER",
+    MARKET_ANALYSIS = 'MARKET_ANALYSIS',
+    STRATEGY = 'STRATEGY',
 }

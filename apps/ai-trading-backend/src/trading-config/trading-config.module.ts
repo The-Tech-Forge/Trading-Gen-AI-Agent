@@ -6,4 +6,4 @@ import { TradingConfigController } from './trading-config.controller.js';
   controllers: [TradingConfigController],
   providers: [TradingConfigService],
 })
-export class TradingConfigModule { }
+export class TradingConfigModule {}

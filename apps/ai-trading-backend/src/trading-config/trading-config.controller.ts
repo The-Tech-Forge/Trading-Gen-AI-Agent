@@ -1,11 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { TradingConfigService } from './trading-config.service.js';
 import { CreateTradingConfigDto } from './dto/create-trading-config.dto.js';
 import { UpdateTradingConfigDto } from './dto/update-trading-config.dto.js';
 
 @Controller('trading-config')
 export class TradingConfigController {
-  constructor(private readonly tradingConfigService: TradingConfigService) { }
+  constructor(private readonly tradingConfigService: TradingConfigService) {}
 
   @Post()
   create(@Body() createTradingConfigDto: CreateTradingConfigDto) {

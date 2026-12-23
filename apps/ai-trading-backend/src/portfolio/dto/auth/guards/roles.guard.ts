@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 
 import { Reflector } from '@nestjs/core';
-import { UserType } from '../../users/entities/user.entity.js';
+import { UserType } from '../../../../users/entities/user.entity.js';
 import { ROLES_KEY } from '../decorators/roles.decorator.js';
 
 @Injectable()
