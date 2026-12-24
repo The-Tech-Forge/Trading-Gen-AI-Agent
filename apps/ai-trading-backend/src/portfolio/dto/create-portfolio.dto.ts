@@ -1,5 +1,6 @@
 import { IsBoolean, IsNotEmpty, IsNumber, IsString } from "class-validator";
 import { PortfolioType } from "../entities/portfolio.entity.js";
+import { PortfolioAccountType } from "../entities/portfolio-account.entity.js";
 
 
 export class CreatePortfolioDto {
@@ -25,4 +26,36 @@ export class UpdatePortfolioDto extends CreatePortfolioDto {
     @IsBoolean()
     @IsNotEmpty()
     is_active: boolean
-}   
+}
+
+export class CreatePortfolioAccountDTO {
+    @IsNumber()
+    @IsNotEmpty()
+    portfolio_id: number
+
+    @IsString()
+    @IsNotEmpty()
+    account_name: string
+
+    @IsString()
+    @IsNotEmpty()
+    portfolio_account_type: PortfolioAccountType
+
+    @IsString()
+    @IsNotEmpty()
+    initial_balance: string
+
+    @IsString()
+    @IsNotEmpty()
+    currency: string
+}
+
+export class UpdatePortfolioAccountDTO extends CreatePortfolioAccountDTO {
+    @IsNumber()
+    @IsNotEmpty()
+    portfolio_account_id: number
+
+    @IsBoolean()
+    @IsNotEmpty()
+    is_active: boolean
+}

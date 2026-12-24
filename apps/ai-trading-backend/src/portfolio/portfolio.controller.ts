@@ -1,8 +1,8 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Put } from '@nestjs/common';
 import { PortfolioService } from './portfolio.service.js';
-import { CreatePortfolioDto, UpdatePortfolioDto } from './dto/create-portfolio.dto.js';
-import { CurrentUser } from './dto/auth/decorators/current-user.decorator.js';
+import { CreatePortfolioAccountDTO, CreatePortfolioDto, UpdatePortfolioAccountDTO, UpdatePortfolioDto } from './dto/create-portfolio.dto.js';
 import { ReqUser } from '../types/current-user.type.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 
 @Controller('portfolio')
 export class PortfolioController {
@@ -21,6 +21,21 @@ export class PortfolioController {
   @Get()
   getPortfolioOfUser(@CurrentUser() reqUser: ReqUser) {
     return this.portfolioService.getPortfolioOfUser(reqUser)
+  }
+
+  @Post("/account")
+  createPortfolioAccount(@CurrentUser() reqUser: ReqUser, @Body() dto: CreatePortfolioAccountDTO) {
+    return this.portfolioService.createPortfolioAccount(reqUser, dto)
+  }
+
+  @Put("/account")
+  updatePortfolioAccount(@CurrentUser() reqUser: ReqUser, @Body() dto: UpdatePortfolioAccountDTO) {
+    return this.portfolioService.updatePortfolioAccount(reqUser, dto)
+  }
+
+  @Get("/account/:portfolio_id")
+  getAllPortfolio(@CurrentUser() reqUser: ReqUser, @Param("portfolio_id") portfolio_id: number) {
+    return this.portfolioService.getPortfolioAccount(reqUser, portfolio_id)
   }
 
   @Get()

@@ -1,5 +1,6 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Portfolio } from "./portfolio.entity.js";
+import { PortfolioBalances } from "./portfolio-balances.entity.js";
 
 export enum PortfolioAccountType {
     SPOT = 'SPOT',
@@ -38,5 +39,8 @@ export class PortfolioAccount {
     @ManyToOne(() => Portfolio)
     @JoinColumn({ name: 'portfolio_id' })
     portfolio: Portfolio
+
+    @OneToOne(() => PortfolioBalances, (pb) => pb.portfolio_account)
+    balances: PortfolioBalances
 
 }

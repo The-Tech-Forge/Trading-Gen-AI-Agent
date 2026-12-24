@@ -12,10 +12,10 @@ import { RegisterDto } from './dto/register.dto.js';
 import { VerifyOtpDto } from './dto/verify-otp.dto.js';
 import { TempUser } from './entity/temp-user.entity.js';
 import { OTPVerification, OTPType } from './entity/otp-verification.entity.js';
-import { User, UserType } from '../../../users/entities/user.entity.js';
 import { LoginDTO } from './dto/login.dto.js';
 import { Response, Request } from 'express';
 import { JwtService } from '@nestjs/jwt';
+import { User, UserType } from '../users/entities/user.entity.js';
 
 @Injectable()
 export class AuthService {

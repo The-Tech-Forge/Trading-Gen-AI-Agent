@@ -1,12 +1,12 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Put, Query } from '@nestjs/common';
 import { AddMarketDTO, UpdateMarketDTO } from './dto/market.dto.js';
-import { Roles } from '../portfolio/dto/auth/decorators/roles.decorator.js';
 import { UserType } from '../users/entities/user.entity.js';
-import { CurrentUser } from '../portfolio/dto/auth/decorators/current-user.decorator.js';
 import { ReqUser } from '../types/current-user.type.js';
 import { TradeService } from './trade.service.js';
 import { GetAssets, SyncTimeSeriesDTO } from './dto/assets.dto.js';
 import { AddExchange, GetExchange } from './dto/exchange.dto.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 
 @Controller('trade')
 export class TradeController {
