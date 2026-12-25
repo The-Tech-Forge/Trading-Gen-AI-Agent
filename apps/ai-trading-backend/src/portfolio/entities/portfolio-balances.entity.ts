@@ -1,5 +1,6 @@
 import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { PortfolioAccount } from "./portfolio-account.entity.js";
+import type { Relation } from "typeorm";
 
 @Entity()
 export class PortfolioBalances {
@@ -50,7 +51,7 @@ export class PortfolioBalances {
 
     @OneToOne(() => PortfolioAccount)
     @JoinColumn({ name: "portfolio_account_id" })
-    portfolio_account: PortfolioAccount
+    portfolio_account: Relation<PortfolioAccount>
 
     @UpdateDateColumn()
     updated_at: Date

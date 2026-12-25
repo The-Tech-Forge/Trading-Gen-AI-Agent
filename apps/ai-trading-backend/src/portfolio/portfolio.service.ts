@@ -6,13 +6,15 @@ import { Portfolio } from './entities/portfolio.entity.js';
 import { Repository } from 'typeorm';
 import { PortfolioAccount } from './entities/portfolio-account.entity.js';
 import { PortfolioBalances } from './entities/portfolio-balances.entity.js';
+import { PortfolioTransaction, PortfolioTransactionType, TransactionStatus } from './entities/portfolio-transaction.entity.js';
 
 @Injectable()
 export class PortfolioService {
   constructor(
     @InjectRepository(Portfolio) private readonly portfolioRepository: Repository<Portfolio>,
     @InjectRepository(PortfolioAccount) private readonly portfolioAccountRepository: Repository<PortfolioAccount>,
-    @InjectRepository(PortfolioBalances) private readonly portfolioBalanceRepository: Repository<PortfolioBalances>
+    @InjectRepository(PortfolioBalances) private readonly portfolioBalanceRepository: Repository<PortfolioBalances>,
+    @InjectRepository(PortfolioTransaction) private readonly portfolioTransactionRepository: Repository<PortfolioTransaction>
 
   ) { }
   async create(reqUser: ReqUser, createPortfolioDto: CreatePortfolioDto) {
@@ -112,6 +114,14 @@ export class PortfolioService {
       total_equity: "0"
     })
 
+    await this.portfolioTransactionRepository.save({
+      portfolio_account: portfolio_account,
+      type: PortfolioTransactionType.DEPOSIT,
+      amount: dto.initial_balance,
+      currency: dto.currency,
+      transaction_status: TransactionStatus.COMPLETED
+    })
+
     return {
       status: true,
       message: "Portfolio Account Created Successfully",
@@ -189,6 +199,10 @@ export class PortfolioService {
       message: "Portfolio Fetch Successfully",
       portfolio_accounts
     }
+  }
+
+  async addPortfolioAccountAsset(reqUser: ReqUser) {
+
   }
 
   findAll() {

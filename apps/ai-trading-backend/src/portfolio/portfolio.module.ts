@@ -6,6 +6,7 @@ import { Portfolio } from './entities/portfolio.entity.js';
 import { PortfolioAccount } from './entities/portfolio-account.entity.js';
 import { PortfolioBalances } from './entities/portfolio-balances.entity.js';
 import { PortfolioPosition } from './entities/portfolio-postion.entity.js';
+import { PortfolioTransaction } from './entities/portfolio-transaction.entity.js';
 
 @Module({
   imports: [
@@ -13,7 +14,8 @@ import { PortfolioPosition } from './entities/portfolio-postion.entity.js';
       Portfolio,
       PortfolioAccount,
       PortfolioBalances,
-      PortfolioPosition
+      PortfolioPosition,
+      PortfolioTransaction
     ])
   ],
   controllers: [PortfolioController],
