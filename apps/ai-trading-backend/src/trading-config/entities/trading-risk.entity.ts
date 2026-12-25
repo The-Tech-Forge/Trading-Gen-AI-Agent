@@ -1,5 +1,6 @@
 import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from "typeorm";
 import { TradingConfig } from "./trading-config.entity.js";
+import type { Relation } from "typeorm";
 
 @Entity()
 export class TradingRisk {
@@ -41,7 +42,7 @@ export class TradingRisk {
 
     @Column({
         type: "decimal",
-        precision: 2,
+        precision: 20,
         scale: 10
     })
     max_portfolio_exposure: string
@@ -62,5 +63,5 @@ export class TradingRisk {
 
     @OneToOne(() => TradingConfig)
     @JoinColumn({ name: "trading_config_id" })
-    trading_config: TradingConfig
+    trading_config: Relation<TradingConfig>
 }

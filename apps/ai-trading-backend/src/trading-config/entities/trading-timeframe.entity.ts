@@ -1,5 +1,6 @@
-import { Column, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import { TradingConfig } from "./trading-config.entity.js";
+import type { Relation } from "typeorm";
 
 export enum Timeframe {
     MIN_15 = "15min",
@@ -10,6 +11,7 @@ export enum Timeframe {
     DAY_1 = "1d",
 }
 
+@Entity()
 export class TradingTimeframe {
     @PrimaryGeneratedColumn()
     trading_timeframe_id: number
@@ -25,6 +27,6 @@ export class TradingTimeframe {
 
     @ManyToOne(() => TradingConfig)
     @JoinColumn({ name: "trading_config_id" })
-    trading_config: TradingConfig
+    trading_config: Relation<TradingConfig>
 
 }

@@ -1,8 +1,9 @@
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany, OneToOne, PrimaryGeneratedColumn } from "typeorm";
-import { PortfolioPosition } from "../../portfolio/entities/portfolio-postion.entity.js";
 import { User } from "../../users/entities/user.entity.js";
 import { TradingTimeframe } from "./trading-timeframe.entity.js";
 import { TradingRisk } from "./trading-risk.entity.js";
+import type { Relation } from "typeorm";
+import { PortfolioPosition } from "../../portfolio/entities/portfolio-postion.entity.js";
 
 export enum TradingStyle {
     Scalping = "Scalping",
@@ -35,9 +36,9 @@ export class TradingConfig {
     @PrimaryGeneratedColumn()
     trading_config_id: number
 
-    @OneToOne(() => PortfolioPosition)
+    @OneToOne(() => PortfolioPosition, (pp) => pp.trading_config)
     @JoinColumn({ name: "portfolio_position_id" })
-    portfolio_position: PortfolioPosition
+    portfolio_position: Relation<PortfolioPosition>
 
     @ManyToOne(() => User)
     @JoinColumn({ name: "user_id" })
@@ -50,7 +51,7 @@ export class TradingConfig {
     trading_style: TradingStyle
 
     @OneToMany(() => TradingTimeframe, (tt) => tt.trading_config)
-    trading_timeframe: TradingTimeframe[]
+    trading_timeframe: Relation<TradingTimeframe[]>
 
     @Column({
         type: "enum",

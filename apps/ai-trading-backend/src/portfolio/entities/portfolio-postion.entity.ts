@@ -1,12 +1,15 @@
-import { Column, CreateDateColumn, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { PortfolioAccount } from "./portfolio-account.entity.js";
 import { Assets } from "../../trade/entities/assets.entity.js";
+import { TradingConfig } from "../../trading-config/entities/trading-config.entity.js";
+import type { Relation } from "typeorm";
 
 export enum PostionSide {
     LONG = 'LONG',
     SHORT = 'SHORT'
 }
 
+@Entity()
 export class PortfolioPosition {
     @PrimaryGeneratedColumn()
     portfolio_position_id: number
@@ -66,4 +69,8 @@ export class PortfolioPosition {
 
     @Column({ default: false })
     is_closed: boolean
+
+    @OneToOne(() => TradingConfig, (tc) => tc.portfolio_position)
+    @JoinColumn({ name: "trading_config_id" })
+    trading_config: Relation<TradingConfig>
 }
