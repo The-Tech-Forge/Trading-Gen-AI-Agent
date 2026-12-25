@@ -201,20 +201,5 @@ export class PortfolioService {
     }
   }
 
-  async addPortfolioAccountAsset(reqUser: ReqUser) {
 
-  }
-
-  findAll() {
-    return `This action returns all portfolio`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} portfolio`;
-  }
-
-
-  remove(id: number) {
-    return `This action removes a #${id} portfolio`;
-  }
 }

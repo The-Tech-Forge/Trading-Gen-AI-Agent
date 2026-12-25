@@ -34,22 +34,7 @@ export class PortfolioController {
   }
 
   @Get("/account/:portfolio_id")
-  getAllPortfolio(@CurrentUser() reqUser: ReqUser, @Param("portfolio_id") portfolio_id: number) {
+  getAllPortfolioAccount(@CurrentUser() reqUser: ReqUser, @Param("portfolio_id") portfolio_id: number) {
     return this.portfolioService.getPortfolioAccount(reqUser, portfolio_id)
-  }
-
-  @Get()
-  findAll() {
-    return this.portfolioService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.portfolioService.findOne(+id);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.portfolioService.remove(+id);
   }
 }
