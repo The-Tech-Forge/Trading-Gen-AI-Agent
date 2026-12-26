@@ -12,12 +12,6 @@ export class TradingRisk {
         precision: 20,
         scale: 10
     })
-    total_capital: string
-    @Column({
-        type: "decimal",
-        precision: 20,
-        scale: 10
-    })
     allocated_capital: string
 
     @Column({
@@ -25,14 +19,14 @@ export class TradingRisk {
         precision: 20,
         scale: 10
     })
-    max_risk_per_trade: string
+    max_risk_per_trade_percentage: string
 
     @Column({
         type: "decimal",
         precision: 20,
         scale: 10
     })
-    max_daily_loss: string
+    max_daily_loss_percentage: string
 
     @Column()
     max_open_positions: number
@@ -45,21 +39,21 @@ export class TradingRisk {
         precision: 20,
         scale: 10
     })
-    max_portfolio_exposure: string
+    max_portfolio_exposure_percentage: string
 
     @Column({
         type: "decimal",
         precision: 20,
         scale: 10
     })
-    default_stop_loss: string
+    default_stop_loss_percentage: string
 
     @Column({
         type: "decimal",
         precision: 20,
         scale: 10
     })
-    default_take_profit: string
+    default_take_profit_percentage: string
 
     @OneToOne(() => TradingConfig)
     @JoinColumn({ name: "trading_config_id" })

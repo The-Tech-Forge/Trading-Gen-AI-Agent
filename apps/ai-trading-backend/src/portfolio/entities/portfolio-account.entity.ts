@@ -1,7 +1,8 @@
-import { Column, Entity, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, OneToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Portfolio } from "./portfolio.entity.js";
 import { PortfolioBalances } from "./portfolio-balances.entity.js";
 import type { Relation } from "typeorm";
+import { TradingConfig } from "../../trading-config/entities/trading-config.entity.js";
 
 export enum PortfolioAccountType {
     SPOT = 'SPOT',
@@ -43,5 +44,8 @@ export class PortfolioAccount {
 
     @OneToOne(() => PortfolioBalances, (pb) => pb.portfolio_account)
     balances: Relation<PortfolioBalances>
+
+    @OneToMany(() => TradingConfig, (tc) => tc.portfolio_account)
+    trading_config: Relation<TradingConfig[]>
 
 }

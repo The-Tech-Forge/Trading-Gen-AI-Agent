@@ -11,6 +11,12 @@ export enum Timeframe {
     DAY_1 = "1d",
 }
 
+export enum TimeframePurpose {
+    ENTRY = "ENTRY",
+    TREND = "TREND",
+    MARKET_DIRECTION = "MARKET_DIRECTION"
+}
+
 @Entity()
 export class TradingTimeframe {
     @PrimaryGeneratedColumn()
@@ -22,8 +28,11 @@ export class TradingTimeframe {
     })
     timeframe: Timeframe
 
-    @Column()
-    timeframe_purpose: string
+    @Column({
+        type: "enum",
+        enum: TimeframePurpose
+    })
+    timeframe_purpose: TimeframePurpose
 
     @ManyToOne(() => TradingConfig)
     @JoinColumn({ name: "trading_config_id" })

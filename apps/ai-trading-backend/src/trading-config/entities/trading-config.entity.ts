@@ -3,7 +3,8 @@ import { User } from "../../users/entities/user.entity.js";
 import { TradingTimeframe } from "./trading-timeframe.entity.js";
 import { TradingRisk } from "./trading-risk.entity.js";
 import type { Relation } from "typeorm";
-import { PortfolioPosition } from "../../portfolio/entities/portfolio-postion.entity.js";
+import { Assets } from "../../trade/entities/assets.entity.js";
+import { PortfolioAccount } from "../../portfolio/entities/portfolio-account.entity.js";
 
 export enum TradingStyle {
     Scalping = "Scalping",
@@ -36,13 +37,17 @@ export class TradingConfig {
     @PrimaryGeneratedColumn()
     trading_config_id: number
 
-    @OneToOne(() => PortfolioPosition, (pp) => pp.trading_config)
-    @JoinColumn({ name: "portfolio_position_id" })
-    portfolio_position: Relation<PortfolioPosition>
-
     @ManyToOne(() => User)
     @JoinColumn({ name: "user_id" })
     user: User
+
+    @ManyToOne(() => Assets)
+    @JoinColumn({ name: "asset_id" })
+    asset: Assets
+
+    @ManyToOne(() => PortfolioAccount)
+    @JoinColumn({ name: "portfolio_account_id" })
+    portfolio_account: PortfolioAccount
 
     @Column({
         type: "enum",
@@ -51,7 +56,7 @@ export class TradingConfig {
     trading_style: TradingStyle
 
     @OneToMany(() => TradingTimeframe, (tt) => tt.trading_config)
-    trading_timeframe: Relation<TradingTimeframe[]>
+    trading_timeframes: Relation<TradingTimeframe[]>
 
     @Column({
         type: "enum",
@@ -98,8 +103,13 @@ export class TradingConfig {
     @Column()
     allow_leverage: boolean;
 
-    @Column()
-    max_leverage: string;
+    @Column({
+        type: "decimal",
+        precision: 5,
+        scale: 2,
+        nullable: true
+    })
+    max_leverage: string | null;
 
     @Column()
     avoid_high_volatility: boolean;

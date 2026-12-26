@@ -70,7 +70,7 @@ export class PortfolioPosition {
     @Column({ default: false })
     is_closed: boolean
 
-    @OneToOne(() => TradingConfig, (tc) => tc.portfolio_position)
+    @ManyToOne(() => TradingConfig)
     @JoinColumn({ name: "trading_config_id" })
     trading_config: Relation<TradingConfig>
 }
